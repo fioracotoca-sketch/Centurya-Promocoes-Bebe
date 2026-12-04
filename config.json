@@ -1,0 +1,114 @@
+{
+  "rules": {
+    "exclude": [
+      "placa de vídeo",
+      "placa de video",
+      "rtx",
+      "gtx",
+      "radeon",
+      "ssd",
+      "nvme",
+      "memória ram",
+      "memoria ram",
+      "ddr4",
+      "ddr5",
+      "processador",
+      "ryzen",
+      "intel core",
+      "placa mãe",
+      "placa mae",
+      "gabinete gamer",
+      "fonte atx",
+      "water cooler",
+      "monitor gamer",
+      "teclado gamer",
+      "mouse gamer",
+      "capinha",
+      "capa para",
+      "capa protetora",
+      "película",
+      "adesivo",
+      "miniatura",
+      "decoração"
+    ],
+    "include": [
+      "fralda",
+      "mamadeira",
+      "chupeta",
+      "carrinho de bebe",
+      "carrinho de bebê",
+      "berco",
+      "berço",
+      "cadeirinha",
+      "banheira bebe",
+      "banheira bebê",
+      "lenço umedecido",
+      "lenco umedecido",
+      "leite infantil",
+      "roupa bebe",
+      "roupa bebê"
+    ],
+    "max_posts_per_run": 3,
+    "max_price": 0,
+    "min_discount": 20
+  },
+  "stores": {
+    "aliexpress": {
+      "affiliate_template": "",
+      "enabled": false,
+      "keywords": [],
+      "name": "AliExpress"
+    },
+    "amazon": {
+      "affiliate_template": "",
+      "enabled": false,
+      "name": "Amazon"
+    },
+    "magalu": {
+      "affiliate_template": "",
+      "enabled": false,
+      "name": "Magalu"
+    },
+    "mercado_livre": {
+      "affiliate_template": "",
+      "enabled": false,
+      "name": "Mercado Livre"
+    },
+    "shopee": {
+      "affiliate_template": "https://shope.ee/an_redir?origin_link={url_encoded}&affiliate_id={affiliate_id}&sub_id=telegram",
+      "enabled": true,
+      "keywords": [
+        "fralda",
+        "mamadeira",
+        "chupeta",
+        "carrinho de bebe",
+        "berco",
+        "cadeirinha",
+        "banheira bebe",
+        "lenço umedecido",
+        "leite infantil",
+        "roupa bebe"
+      ],
+      "min_rating": 4.5,
+      "name": "Shopee",
+      "title_keywords": [
+        "fralda",
+        "mamadeira",
+        "chupeta",
+        "carrinho de bebe",
+        "carrinho de bebê",
+        "berco",
+        "berço",
+        "cadeirinha",
+        "banheira bebe",
+        "banheira bebê",
+        "lenço umedecido",
+        "lenco umedecido",
+        "leite infantil",
+        "roupa bebe",
+        "roupa bebê"
+      ]
+    }
+  },
+  "telegram_chat_id": "@CenturyaPromocoes"
+}
