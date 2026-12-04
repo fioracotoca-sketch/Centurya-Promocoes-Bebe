@@ -342,6 +342,7 @@ def enviar(p, url):
         f"🏷️ De R$ {p['original_price']:.2f} por R$ {p['price']:.2f}\n"
         f"🏬 {store_name}\n\n"
         f"🛒 <a href=\"{url}\">Comprar com desconto</a>\n\n"
+        f"👥 Entra no grupo: t.me/CenturyaPromocoes\n\n"
         f"#promocao #bebe #CenturyaPromocoes"
     )
     for attempt in range(3):
