@@ -240,13 +240,16 @@ def shopee_feed(store):
     """
     feed_url = os.getenv("SHOPEE_FEED_URL", "")
     if not feed_url:
+        print("Shopee feed: sem URL (SHOPEE_FEED_URL), pulando.")
         return []
+    print(f"Shopee feed: URL presente ({len(feed_url)} caracteres), baixando...")
     min_rating = store.get("min_rating", 4.5)
     title_keywords = [k.lower() for k in (store.get("title_keywords") or [])]
     offers = []
     for url in [u.strip() for u in feed_url.split(",") if u.strip()]:
         try:
             rows = _feed_rows(url)
+            print(f"Shopee feed: {len(rows)} linhas lidas.")
         except Exception as e:  # noqa: BLE001
             print(f"Shopee feed: erro ao ler {url}: {e}")
             continue
@@ -291,6 +294,7 @@ def shopee_feed(store):
                 }
             )
     offers.sort(key=lambda p: p.get("discount", 0), reverse=True)
+    print(f"Shopee feed: {len(offers)} ofertas após filtro de título/avaliação.")
     return offers
 
 
