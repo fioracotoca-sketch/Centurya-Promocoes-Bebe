@@ -251,27 +251,42 @@ def shopee_feed(store):
             print(f"Shopee feed: erro ao ler {url}: {e}")
             continue
         for row in rows:
-            title = _col(row, "product", "name", "title")
+            # Formato real do feed Shopee BR (10.000 linhas, 2026-12-04):
+            # image_link,itemid,price,global_category1,description,
+            # global_category2,global_item_attributes,item_rating,sale_price,
+            # global_catid2,discount_percentage,image_link_3,title,global_catid1,
+            # product_link,product_short link
+            # price = preço original, sale_price = preço com desconto,
+            # discount_percentage = % de desconto. Não há coluna
+            # original_price, então usar as colunas exatas, não _col()
+            # genérico (que pegava image_link como link e zerava o desconto).
+            title = (row.get("title") or _col(row, "product", "name", "title") or "").strip()
             if title_keywords and not any(k in title.lower() for k in title_keywords):
                 continue
             try:
-                price = float(str(_col(row, "price")).replace("R$", "").replace(",", ".").strip() or 0)
-                original = float(str(_col(row, "original", "old")).replace("R$", "").replace(",", ".").strip() or price)
-                rating = float(str(_col(row, "rating", "star")).replace(",", ".").strip() or 0)
+                original = float(str(row.get("price") or _col(row, "price")).replace("R$", "").replace(",", ".").strip() or 0)
+                price = float(str(row.get("sale_price") or original).replace("R$", "").replace(",", ".").strip() or original)
+                rating = float(str(row.get("item_rating") or _col(row, "rating", "star")).replace(",", ".").strip() or 0)
+                try:
+                    discount = int(float(row.get("discount_percentage") or 0))
+                except ValueError:
+                    discount = 0
+                if not discount:
+                    discount = _discount(price, original)
             except ValueError:
                 continue
             if rating and rating < min_rating:
                 continue
-            product_url = _col(row, "link", "url")
+            product_url = row.get("product_link") or _col(row, "product_link", "link", "url")
             offers.append(
                 {
-                    "id": _product_id("shopee", _col(row, "product_id", "item_id"), product_url),
+                    "id": _product_id("shopee", row.get("itemid") or _col(row, "product_id", "item_id"), product_url),
                     "title": title,
                     "price": price,
                     "original_price": original,
-                    "discount": _discount(price, original),
-                    "url": _shopee_affiliate_url(product_url),
-                    "image": _col(row, "image"),
+                    "discount": discount,
+                    "url": product_url,
+                    "image": row.get("image_link") or _col(row, "image"),
                     "rating": rating,
                 }
             )
