@@ -63,7 +63,22 @@ CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", CONFIG.get("telegram_chat_id", "@Century
 # Nome do .env local tem prioridade; Secret do GitHub como fallback.
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "") or os.getenv("TELEGRAM_TOKEN", "")
 POSTED_FILE = BASE / "posted.json"
+QUEUE_FILE = BASE / "deals_queue.json"
 DRY_RUN = os.getenv("DRY_RUN", "") == "1"
+
+
+def load_queue():
+    if not QUEUE_FILE.exists():
+        return []
+    try:
+        data = json.loads(QUEUE_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError):
+        return []
+
+
+def save_queue(queue):
+    QUEUE_FILE.write_text(json.dumps(queue, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def load_posted():
@@ -378,6 +393,40 @@ def main():
     max_posts = rules.get("max_posts_per_run", 3)
     count = 0
     failures = 0
+    # Fila de ofertas já verificadas (preço conferido na página): a
+    # automação posta daqui primeiro, antes de tentar feed/API.
+    queue = load_queue()
+    remaining = []
+    shopee_store = CONFIG.get("stores", {}).get("shopee", {})
+    for p in queue:
+        if count >= max_posts:
+            remaining.append(p)
+            continue
+        if p.get("id") in posted or p.get("url") in posted:
+            continue
+        if not passa(p):
+            continue
+        p["store_name"] = shopee_store.get("name", "Shopee")
+        url = link(p, shopee_store)
+        if enviar(p, url):
+            posted.add(p["id"])
+            if p.get("url"):
+                posted.add(p["url"])
+            count += 1
+            print(f"postado (fila): {p['title'][:80]} - {p['discount']}% OFF")
+            if count < max_posts:
+                time.sleep(3)
+        else:
+            failures += 1
+            remaining.append(p)
+            if failures >= 2:
+                print("2 falhas no Telegram, parando.")
+                break
+    save_queue(remaining)
+    if count >= max_posts or failures >= 2:
+        save_posted(posted)
+        print(f"{count} promoções postadas")
+        return
     for store_key, store in CONFIG.get("stores", {}).items():
         if not store.get("enabled"):
             print(f"{store.get('name', store_key)}: desativada, pulando.")
